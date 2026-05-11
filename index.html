@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<!-- saved from url=(0070)file:///C:/Users/kaios/Downloads/dados%20enfermagem%20comunitaria.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Territorial | Enfermagem Comunitária</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{
+      --bg:#eef4f2; --surface:#fff; --surface-2:#f7fbf9; --border:#d6e4df;
+      --text:#1e2c29; --muted:#5a6d68; --primary:#15695a; --primary-dark:#0f5146;
+      --secondary:#2d7d71; --accent:#e2f1ec; --shadow:0 12px 28px rgba(12, 30, 25, .06);
+      --radius:16px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f3f8f6 0%, #edf4f1 100%);color:var(--text)}
+    .topbar{background:linear-gradient(135deg,var(--primary) 0%, var(--primary-dark) 100%);color:#fff;padding:24px 30px}
+    .topbar h1{margin:0;font-size:1.5rem;font-weight:800}.topbar p{margin:7px 0 0;color:rgba(255,255,255,.86);font-size:.96rem}
+    .wrap{max-width:1450px;margin:0 auto;padding:22px}.grid{display:grid;gap:18px}.grid-main{grid-template-columns:minmax(0,1fr);align-items:start}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .card-head{padding:16px 18px 12px;border-bottom:1px solid #e8f0ed;background:linear-gradient(180deg,#fff 0%,#fbfefd 100%);position:relative}
+    .card-head::before{content:"";position:absolute;left:18px;top:0;width:54px;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--primary), var(--secondary))}
+    .card-title{margin:0;font-size:1rem;font-weight:800;color:#1e312d}.card-sub{margin:6px 0 0;color:var(--muted);font-size:.88rem;line-height:1.45}
+    .card-body{padding:18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{appearance:none;border:1px solid var(--primary);background:#fff;color:var(--primary);padding:9px 14px;border-radius:10px;font-weight:700;font-size:.92rem;cursor:pointer;transition:.18s ease}
+    .btn:hover{background:var(--primary);color:#fff;transform:translateY(-1px)} .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+    .btn-secondary{border-color:#bfd4ce;color:#34564f;background:#f9fcfb}.btn-secondary:hover{background:#eff7f4;color:#1f2d2a;border-color:#a9c6be}
+    .import-strip{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:#f8fcfa;border:1px solid #d9e8e3;border-radius:12px}
+    .import-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.filebox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}.file-label{display:inline-flex;align-items:center;gap:10px;border:1px dashed #aac8c0;background:var(--surface-2);color:#23423c;padding:9px 12px;border-radius:10px;font-size:.88rem;cursor:pointer;font-weight:700}.file-label input{display:none}.status{font-size:.82rem;color:var(--muted);line-height:1.35;text-align:right;max-width:440px}
+    .map-card{border-color:#b8d6cd;box-shadow:0 18px 42px rgba(12, 30, 25, .10)}.map-card .card-title{font-size:1.14rem}.map-card .card-body{padding:14px}.map-tools{justify-content:space-between;margin-bottom:12px}.map-frame{width:100%;height:620px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#f0f5f3} iframe{width:100%;height:100%;border:0}
+    .quick-points,.list-panel{display:grid;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+    .point-item,.house-item{border:1px solid #dfeae6;border-radius:12px;background:linear-gradient(180deg,#fff 0%,#fbfefd 100%);padding:13px 14px}
+    .point-top{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:8px}.point-name,.house-title{font-weight:800;color:#1b312c}.badge{font-size:.75rem;font-weight:800;color:#1c5c50;background:#e3f1ec;border:1px solid #d4e7e0;padding:4px 8px;border-radius:999px}
+    .point-meta,.house-body{color:var(--muted);font-size:.86rem;line-height:1.55;display:grid;gap:2px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{border:1px solid var(--border);background:linear-gradient(180deg,#fff 0%,#f8fcfa 100%);border-radius:14px;padding:15px}
+    .kpi-label{color:var(--muted);font-size:.82rem;margin-bottom:8px}.kpi-value{font-size:1.62rem;font-weight:900;color:#163b34;line-height:1}
+    .filters{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px}.field label{display:block;margin-bottom:6px;font-size:.84rem;font-weight:800;color:#35544d}
+    select{width:100%;padding:10px 12px;border:1px solid #c9dad5;border-radius:10px;background:#fff;color:#20312d;font-size:.92rem}
+    .charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}.chart-card canvas{width:100%;max-height:330px}.split{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px}
+    table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{border-bottom:1px solid #e7efec;text-align:left;padding:10px 8px;vertical-align:top}
+    th{position:sticky;top:0;background:#f8fbfa;z-index:1;font-size:.82rem;color:#37554e}.table-wrap{max-height:430px;overflow:auto;border:1px solid #e3ece8;border-radius:12px}
+    .empty{color:var(--muted);font-size:.92rem;padding:8px 2px}.legend{color:var(--muted);font-size:.84rem;margin-top:10px;line-height:1.45}
+    @media (max-width:1100px){.grid-main,.split,.charts{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,minmax(180px,1fr))}.map-frame{height:540px}.import-strip{align-items:flex-start;flex-direction:column}.status{text-align:left;max-width:none}}
+    @media (max-width:700px){.wrap{padding:14px}.kpis{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.topbar{padding:18px}.map-frame{height:430px}.map-tools{align-items:flex-start;flex-direction:column}.import-actions .btn,.import-actions .file-label{width:100%;justify-content:center}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:18px;">
+  <img src="logo.png" style="width:90px;height:auto;border-radius:14px;">
+  <div>
+    <h1>Dashboard Territorial | Enfermagem Comunitária</h1>
+    <p>Monitoramento territorial e epidemiológico comunitário</p>
+  </div>
+</div>
+
+</header>
+
+<main class="wrap grid">
+  <section class="grid grid-main">
+    <article class="card map-card">
+      <div class="card-head">
+        <h2 class="card-title">Mapa territorial</h2>
+        <p class="card-sub">Visualização integrada do Google My Maps com atualização manual.</p>
+      </div>
+      <div class="card-body">
+        <div class="toolbar map-tools">
+          <div class="toolbar">
+            <button class="btn btn-primary" onclick="refreshMap()">Atualizar mapa</button>
+            <button class="btn btn-secondary" onclick="openOriginalMap()">Abrir mapa original</button>
+          </div>
+          <div class="import-actions">
+            <label class="file-label">Importar dados<input type="file" id="csvInput" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+            <button class="btn btn-secondary" onclick="loadLast()">Recarregar</button>
+            <button class="btn btn-secondary" onclick="exportFilteredCsv()">Exportar</button>
+          </div>
+        </div>
+        <div class="map-frame"><iframe id="territoryMap" src="https://www.google.com/maps"></iframe></div>
+        <div class="import-strip" style="margin-top:12px;">
+          <div class="status">Base epidemiológica do território</div>
+          <div id="importStatus" class="status">Arquivo carregado: Investigação Territorial – Enfermagem Comunitária  (respostas) - Respostas ao formulário 1 (3).csv. Registros válidos: 38.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">Indicadores rápidos</h2><p class="card-sub">Resumo do território com base nos registros filtrados.</p></div>
+    <div class="card-body"><div class="kpis">
+      <div class="kpi"><div class="kpi-label">Casas / registros</div><div class="kpi-value" id="kpiTotal">38</div></div>
+      <div class="kpi"><div class="kpi-label">Usam UBS</div><div class="kpi-value" id="kpiUbs">30</div></div>
+      <div class="kpi"><div class="kpi-label">Com vulnerabilidade</div><div class="kpi-value" id="kpiVuln">17</div></div>
+      <div class="kpi"><div class="kpi-label">Com risco territorial</div><div class="kpi-value" id="kpiRisk">24</div></div>
+    </div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">Filtros estratégicos</h2><p class="card-sub">Doença, UBS, renda, vulnerabilidade, risco, rua, faixa etária e esgoto.</p></div>
+    <div class="card-body">
+      <div class="filters">
+        <div class="field"><label for="diseaseFilter">Doença presente</label><select id="diseaseFilter"><option value="">Todos</option><option value="ansiedade">ansiedade</option><option value="autismo">autismo</option><option value="câncer de pele">câncer de pele</option><option value="chikungunha">chikungunha</option><option value="Depressão">Depressão</option><option value="Diabetes (DM)">Diabetes (DM)</option><option value="Doença cardíaca">Doença cardíaca</option><option value="Doença respiratória">Doença respiratória</option><option value="dor de cabeça">dor de cabeça</option><option value="Dor de cabeça">Dor de cabeça</option><option value="Dor de coluna">Dor de coluna</option><option value="Hipertensão (HAS)">Hipertensão (HAS)</option><option value="Nenhuma">Nenhuma</option><option value="Osteoporose">Osteoporose</option><option value="Outro">Outro</option><option value="Tireoide">Tireoide</option></select></div>
+        <div class="field"><label for="ubsFilter">Acessa UBS</label><select id="ubsFilter"><option value="">Todos</option><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+        <div class="field"><label for="incomeFilter">Renda familiar</label><select id="incomeFilter"><option value="">Todos</option><option value="1 a 2 salários">1 a 2 salários</option><option value="3 ou mais">3 ou mais</option><option value="Menos de 1 salário mínimo">Menos de 1 salário mínimo</option></select></div>
+        <div class="field"><label for="vulnerabilityFilter">Vulnerabilidade social</label><select id="vulnerabilityFilter"><option value="">Todos</option><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+        <div class="field"><label for="riskFilter">Risco territorial</label><select id="riskFilter"><option value="">Todos</option><option value="Alagamento">Alagamento</option><option value="Lixo acumulado">Lixo acumulado</option><option value="Nenhum">Nenhum</option><option value="Vetores (mosquitos, ratos e outros)">Vetores (mosquitos, ratos e outros)</option></select></div>
+        <div class="field"><label for="streetFilter">Rua / referência</label><select id="streetFilter"><option value="">Todos</option><option value="microarea 1">microarea 1</option><option value="microarea 2">microarea 2</option><option value="microarea 3">microarea 3</option><option value="microarea 7">microarea 7</option><option value="microarea 9">microarea 9</option><option value="microarea 10">microarea 10</option></select></div>
+        <div class="field"><label for="ageFilter">Faixa etária predominante</label><select id="ageFilter"><option value="">Todos</option><option value="Adultos">Adultos</option><option value="Crianças">Crianças</option><option value="Idosos">Idosos</option></select></div>
+        <div class="field"><label for="sewageFilter">Esgotamento sanitário</label><select id="sewageFilter"><option value="">Todos</option><option value="Fossa">Fossa</option><option value="Rede">Rede</option></select></div>
+      </div>
+      <div class="toolbar" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="applyAllFilters()">Aplicar filtros</button>
+        <button class="btn btn-secondary" onclick="resetFilters()">Limpar filtros</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid charts">
+    <article class="card chart-card">
+      <div class="card-head"><h2 class="card-title">Doenças presentes</h2><p class="card-sub">Clique para abrir automaticamente as casas relacionadas.</p></div>
+      <div class="card-body">
+        <div class="toolbar" style="margin-bottom:10px;"><select id="chartTypeDiseases" onchange="renderCharts()"><option value="bar">Barras</option><option value="line">Linha</option><option value="pie">Pizza</option><option value="doughnut">Rosca</option><option value="polarArea">Polar</option></select></div>
+        <canvas id="chartDiseases" style="box-sizing: border-box; display: block; height: 330px; width: 656.2px;" width="738" height="371"></canvas>
+      </div>
+    </article>
+    <article class="card chart-card">
+      <div class="card-head"><h2 class="card-title">Riscos territoriais</h2><p class="card-sub">Distribuição dos riscos do formulário. Vetores como mosquitos e ratos passam a aparecer agrupados em uma única categoria.</p></div>
+      <div class="card-body">
+        <div class="toolbar" style="margin-bottom:10px;"><select id="chartTypeRisks" onchange="renderCharts()"><option value="bar">Barras</option><option value="line">Linha</option><option value="pie">Pizza</option><option value="doughnut">Rosca</option><option value="polarArea">Polar</option></select></div>
+        <canvas id="chartRisks" style="box-sizing: border-box; display: block; height: 330px; width: 656.2px;" width="738" height="371"></canvas>
+      </div>
+    </article>
+    <article class="card chart-card">
+      <div class="card-head"><h2 class="card-title">Uso da UBS</h2><p class="card-sub">Comparação entre acesso informado à UBS.</p></div>
+      <div class="card-body">
+        <div class="toolbar" style="margin-bottom:10px;"><select id="chartTypeUbs" onchange="renderCharts()"><option value="bar">Barras</option><option value="line">Linha</option><option value="pie">Pizza</option><option value="doughnut">Rosca</option><option value="polarArea">Polar</option></select></div>
+        <canvas id="chartUbs" style="box-sizing: border-box; display: block; height: 330px; width: 656.2px;" width="738" height="371"></canvas>
+      </div>
+    </article>
+    <article class="card chart-card">
+      <div class="card-head"><h2 class="card-title">Esgotamento sanitário</h2><p class="card-sub">Identifique rapidamente residências sem esgoto adequado.</p></div>
+      <div class="card-body">
+        <div class="toolbar" style="margin-bottom:10px;"><select id="chartTypeSewage" onchange="renderCharts()"><option value="bar">Barras</option><option value="line">Linha</option><option value="pie">Pizza</option><option value="doughnut">Rosca</option><option value="polarArea">Polar</option></select></div>
+        <canvas id="chartSewage" style="box-sizing: border-box; display: block; height: 330px; width: 656.2px;" width="738" height="371"></canvas>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid split" id="housesSection">
+    <article class="card">
+      <div class="card-head"><h2 class="card-title">Lista rápida dos pontos / casas</h2><p class="card-sub">Atalho operacional para localizar o que está no mapa.</p></div>
+      <div class="card-body"><div id="quickPoints" class="quick-points"><div class="point-item"><div class="point-top"><div class="point-name">casa 1</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 1</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 2</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 1</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM), Dor de coluna, Depressão, ansiedade</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 3</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 1</div><div><strong>Doenças presentes:</strong> Doença respiratória</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Lixo acumulado, Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 4</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Lixo acumulado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 5</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Outro</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 6</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Nenhuma</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 7</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 9</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Outro</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 8</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Nenhuma</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 9</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Outro</div><div><strong>Participa da UBS:</strong> Não informado</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 10</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Nenhuma</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Nenhum</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 11</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 3 ou mais</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 12</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Nenhuma</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 13</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 14</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Outro</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">Casa 15</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM), Tireoide</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 3 ou mais</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 16</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM), Dor de coluna</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 17</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Dor de coluna</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 18</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Dor de coluna</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 19</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Diabetes (DM)</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 20</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Depressão, ansiedade, Doença respiratória</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 21</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Depressão, ansiedade, Dor de cabeça</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 22</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 23</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 9</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM), Depressão, ansiedade</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 24</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Doença cardíaca, Dor de coluna, Depressão, ansiedade, autismo</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 25</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 7</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Lixo acumulado, Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 26</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 10</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Dor de coluna</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 27</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> chikungunha</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 28</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Alagamento, Lixo acumulado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 29</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Diabetes (DM), chikungunha, dor de cabeça</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 30</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Alagamento, Lixo acumulado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 31</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Diabetes (DM), Dor de coluna</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 32</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 33</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Vetores (mosquitos, ratos e outros)</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 34</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Nenhum</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 35</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> câncer de pele</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 36</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 2</div><div><strong>Doenças presentes:</strong> Sem doença informada</div><div><strong>Participa da UBS:</strong> Não</div><div><strong>Renda:</strong> 1 a 2 salários</div><div><strong>Vulnerabilidade:</strong> Não</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 37</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Hipertensão (HAS), Diabetes (DM)</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div><div class="point-item"><div class="point-top"><div class="point-name">casa 38</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> microarea 3</div><div><strong>Doenças presentes:</strong> Diabetes (DM), Osteoporose</div><div><strong>Participa da UBS:</strong> Sim</div><div><strong>Renda:</strong> Menos de 1 salário mínimo</div><div><strong>Vulnerabilidade:</strong> Sim</div><div><strong>Risco:</strong> Sem risco informado</div></div></div></div></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2 class="card-title">Casas relacionadas à condição selecionada</h2><p class="card-sub">Ao clicar no gráfico, a tela desce automaticamente para esta lista.</p></div>
+      <div class="card-body"><div id="houseList" class="list-panel"><div class="empty">Clique em um gráfico para ver as casas vinculadas àquela condição.</div></div></div>
+    </article>
+  </section>
+
+  <section class="card">
+
+  <div style="padding:18px 18px 0 18px;">
+    <button class="btn btn-secondary" onclick="toggleTable()">
+      Mostrar / ocultar tabela consolidada
+    </button>
+  </div>
+
+  <div class="card-head">
+    <h2 class="card-title">Tabela consolidada</h2>
+    <p class="card-sub">Base filtrada para conferência e exportação.</p>
+  </div>
+
+  <div class="card-body" id="tableSection" style="display:none;">
+    <div class="table-wrap">
+      <table id="dataTable"><thead><tr id="tableHeadRow"><th>Carimbo de data/hora</th><th>Seção 1 – Identificação 
+  1. ID da residência</th><th>2. Rua ou ponto de referência</th><th>3. Número de moradores</th><th>4. Faixa etária predominante</th><th>5. Renda familiar estimada</th><th>Principal fonte de renda da família</th><th>6. Situação de vulnerabilidade social</th><th>7. Tipo de moradia</th><th>8. Abastecimento de água</th><th>9. Esgotamento sanitário</th><th>10. Coleta de lixo</th><th>11. Presença de animais</th><th>12. Riscos ambientais presentes</th><th>13. Doenças na residência</th><th>14. Doenças virais presentes</th><th>15. Uso de medicamentos contínuos</th><th>16. Presença de grupos na residência</th><th>17. Sintomas mais frequentes</th><th>18. Dificuldade de acesso ao serviço de saúde</th><th>19. Utiliza UBS?</th><th>20. Frequência de uso</th><th>21. Adesão ao tratamento</th><th>22. Automedicação</th><th>23. Uso de chás/remédios caseiros</th><th>24. Tabagismo</th><th>25. Consumo de álcool</th><th>26. Observações adicionais</th></tr></thead><tbody id="tableBody"><tr><td>27/03/2026 14:40:49</td><td>casa 1</td><td>microarea 1</td><td>1</td><td>Idosos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Diabetes (DM)</td><td>Não</td><td>Sim</td><td>Idosos</td><td></td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>27/03/2026 14:43:56</td><td>casa 2</td><td>microarea 1</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada), Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Diabetes (DM), Dor de coluna, Depressão / ansiedade</td><td>Não</td><td>Não</td><td></td><td>Dor</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Sim</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>27/03/2026 14:53:16</td><td>casa 3</td><td>microarea 1</td><td>4</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Sim</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Irregular</td><td>Sim</td><td>Lixo acumulado, Vetores (mosquito, rato)</td><td>Doença respiratória</td><td>Sim</td><td>Não</td><td>Crianças</td><td>Dor, Outros</td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Não</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 08:24:37</td><td>casa 4</td><td>microarea 7</td><td>1</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Aposentadoria/pensão</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Lixo acumulado</td><td>Hipertensão (HAS)</td><td>Sim</td><td>Sim</td><td>Idosos</td><td>Tosse</td><td>Sim</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td></td></tr><tr><td>25/03/2026 08:32:43</td><td>casa 5</td><td>microarea 7</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Outro</td><td>Sim</td><td>Sim</td><td>Idosos</td><td></td><td>Sim</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 08:42:09</td><td>casa 6</td><td>microarea 7</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td>Nenhuma</td><td>Não</td><td>Não</td><td>Crianças</td><td></td><td>Sim</td><td>Não</td><td>Regularmente</td><td>Ruim</td><td></td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 08:48:55</td><td>casa 7</td><td>microarea 9</td><td>4</td><td>Adultos</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Outro</td><td>Não</td><td>Sim</td><td>Crianças, Idosos</td><td></td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 09:06:34</td><td>casa 8</td><td>microarea 7</td><td>4</td><td>Adultos</td><td>1 a 2 salários</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Não</td><td></td><td>Nenhuma</td><td>Sim</td><td>Não</td><td></td><td></td><td>Sim</td><td>Sim</td><td>Raramente</td><td></td><td></td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 09:18:30</td><td>casa 9</td><td>microarea 10</td><td>1</td><td>Idosos</td><td>1 a 2 salários</td><td>Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Hipertensão (HAS), Outro</td><td>Sim</td><td>Sim</td><td>Idosos</td><td></td><td>Não</td><td></td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 09:23:58</td><td>casa 10</td><td>microarea 10</td><td>5</td><td>Adultos</td><td>1 a 2 salários</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Não</td><td>Nenhum</td><td>Nenhuma</td><td>Não</td><td>Não</td><td>Crianças</td><td></td><td>Sim</td><td>Não</td><td>Frequentemente</td><td>Boa</td><td></td><td>Não</td><td>Não</td><td>Não</td><td></td></tr><tr><td>25/03/2026 09:31:34</td><td>casa 11</td><td>microarea 10</td><td>3</td><td>Adultos</td><td>3 ou mais</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS)</td><td>Não</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>25/03/2026 09:38:49</td><td>casa 12</td><td>microarea 10</td><td>4</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td></td><td>Nenhuma</td><td>Sim</td><td>Não</td><td>Crianças</td><td></td><td>Sim</td><td>Sim</td><td>Frequentemente</td><td>Boa</td><td></td><td>Sim</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>25/03/2026 09:47:48</td><td>casa 13</td><td>microarea 10</td><td>5</td><td>Adultos</td><td>1 a 2 salários</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS)</td><td>Sim</td><td>Sim</td><td>Crianças</td><td>Tosse</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Não</td><td>Sim</td><td>Não</td><td></td></tr><tr><td>25/03/2026 09:55:47</td><td>casa 14</td><td>microarea 10</td><td>1</td><td>Idosos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Madeira</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Outro</td><td>Sim</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Sim</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td></td><td>Não</td><td>Sim</td><td>Não</td><td></td></tr><tr><td>01/04/2026 08:50:22</td><td>Casa 15</td><td>microarea 3</td><td>3</td><td>Idosos</td><td>3 ou mais</td><td>Emprego formal (carteira assinada), Aposentadoria/pensão</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Diabetes (DM), Tireoide</td><td>Não</td><td>Sim</td><td>Idosos</td><td>Tosse</td><td>Sim</td><td>Não</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Não</td><td>Não</td><td>Não</td><td></td></tr><tr><td>01/04/2026 08:59:09</td><td>casa 16</td><td>microarea 3</td><td>1</td><td>Idosos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.), Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Diabetes (DM), Dor de coluna</td><td>Não</td><td>Sim</td><td>Idosos</td><td>Dor, Tosse, Febre</td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Sim</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>01/04/2026 09:09:08</td><td>casa 17</td><td>microarea 3</td><td>1</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td>Dor de coluna</td><td>Não</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>01/04/2026 09:23:55</td><td>casa 18</td><td>microarea 2</td><td>3</td><td>Adultos</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Dor de coluna</td><td>Sim</td><td>Sim</td><td>Crianças</td><td>Dor, Febre</td><td></td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>01/04/2026 09:40:06</td><td>casa 19</td><td>microarea 2</td><td>4</td><td>Crianças</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Diabetes (DM)</td><td>Sim</td><td>Não</td><td>Crianças, Idosos</td><td>Dor, Tosse</td><td>Não</td><td>Não</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td></td></tr><tr><td>01/04/2026 09:57:06</td><td>casa 20</td><td>microarea 2</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Madeira</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Depressão / ansiedade, Doença respiratória</td><td>Não</td><td>Não</td><td>Idosos</td><td>Dor</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td><td></td></tr><tr><td>08/04/2026 08:38:54</td><td>casa 21</td><td>microarea 7</td><td>4</td><td>Adultos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td>Depressão / ansiedade, Dor de cabeça</td><td>Sim</td><td>Sim</td><td>Crianças</td><td>Dor</td><td>Sim</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>08/04/2026 08:51:04</td><td>casa 22</td><td>microarea 7</td><td>4</td><td>Crianças</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td></td><td>Sim</td><td>Não</td><td>Crianças</td><td></td><td></td><td>Sim</td><td>Raramente</td><td></td><td>Não</td><td>Não</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>08/04/2026 09:07:31</td><td>casa 23</td><td>microarea 9</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.), Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Encanada, Poço</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Diabetes (DM), Depressão / ansiedade</td><td>Sim</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Sim</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td></td></tr><tr><td>08/04/2026 09:30:27</td><td>casa 24</td><td>microarea 7</td><td>4</td><td>Crianças</td><td>1 a 2 salários</td><td>Trabalho informal/autônomo, Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Doença cardíaca, Dor de coluna, Depressão / ansiedade, autismo</td><td>Sim</td><td>Sim</td><td>Crianças</td><td>Dor</td><td>Sim</td><td>Não</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>08/04/2026 09:41:20</td><td>casa 25</td><td>microarea 7</td><td>4</td><td>Crianças</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Fossa</td><td>Regular</td><td>Sim</td><td>Lixo acumulado, Vetores (mosquito, rato)</td><td></td><td>Sim</td><td>Não</td><td>Crianças</td><td></td><td>Sim</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Não</td><td>Não</td><td>Não</td><td></td></tr><tr><td>08/04/2026 09:50:04</td><td>casa 26</td><td>microarea 10</td><td>3</td><td>Crianças</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Poço</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Hipertensão (HAS), Dor de coluna</td><td>Sim</td><td>Sim</td><td>Crianças</td><td>Tosse</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Não</td><td>Não</td><td>Não</td><td></td></tr><tr><td>15/04/2026 08:49:38</td><td>casa 27</td><td>microarea 2</td><td>3</td><td>Adultos</td><td>1 a 2 salários</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td></td><td>chikungunha</td><td>Sim</td><td>Não</td><td></td><td>Dor, Tosse, Febre</td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Sim</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>15/04/2026 09:00:33</td><td>casa 28</td><td>microarea 2</td><td>1</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Sem renda</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Alagamento, Lixo acumulado</td><td></td><td>Não</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Sim</td><td>Não</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Não</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>15/04/2026 09:15:18</td><td>casa 29</td><td>microarea 2</td><td>3</td><td>Crianças</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Vetores (mosquito, rato)</td><td>Diabetes (DM), chikungunha; dor de cabeça</td><td></td><td>Sim</td><td>Crianças</td><td>Tosse</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Sim</td><td>Não</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>15/04/2026 09:32:25</td><td>casa 30</td><td>microarea 2</td><td>1</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Alagamento, Lixo acumulado</td><td>Hipertensão (HAS)</td><td>Sim</td><td>Sim</td><td>Idosos</td><td>Dor</td><td>Sim</td><td>Sim</td><td>Frequentemente</td><td>Boa</td><td>Sim</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 09:04:01</td><td>casa 31</td><td>microarea 3</td><td>2</td><td>Idosos</td><td>1 a 2 salários</td><td>Benefícios sociais (Bolsa Família, BPC, etc.)</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Diabetes (DM), Dor de coluna</td><td>Sim</td><td>Sim</td><td>Idosos</td><td>Dor, Tosse</td><td>Não</td><td>Sim</td><td>Frequentemente</td><td>Boa</td><td></td><td>Sim</td><td>Sim</td><td>Sim</td><td></td></tr><tr><td>22/04/2026 09:12:09</td><td>casa 32</td><td>microarea 3</td><td>4</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td></td><td>Sim</td><td></td><td>Gestantes</td><td>Dor</td><td>Não</td><td>Sim</td><td>Frequentemente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 09:18:33</td><td>casa 33</td><td>microarea 2</td><td>4</td><td>Adultos</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td>Vetores (mosquito, rato)</td><td></td><td>Sim</td><td></td><td></td><td>Dor, Tosse</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 09:25:37</td><td>casa 34</td><td>microarea 2</td><td>2</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada)</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td>Nenhum</td><td></td><td>Sim</td><td>Não</td><td></td><td>Dor, Tosse</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Sim</td><td></td></tr><tr><td>22/04/2026 09:39:36</td><td>casa 35</td><td>microarea 3</td><td>2</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>câncer de pele</td><td>Não</td><td></td><td>Idosos</td><td></td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 09:43:09</td><td>casa 36</td><td>microarea 2</td><td>5</td><td>Adultos</td><td>1 a 2 salários</td><td>Emprego formal (carteira assinada), Trabalho informal/autônomo</td><td>Não</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td></td><td>Sim</td><td></td><td></td><td>Dor</td><td>Não</td><td>Não</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 09:56:52</td><td>casa 37</td><td>microarea 3</td><td>3</td><td>Adultos</td><td>Menos de 1 salário mínimo</td><td>Trabalho informal/autônomo</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Não</td><td></td><td>Hipertensão (HAS), Diabetes (DM)</td><td></td><td>Não</td><td>Idosos</td><td>Dor</td><td>Não</td><td>Sim</td><td>Regularmente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td></td></tr><tr><td>22/04/2026 10:06:19</td><td>casa 38</td><td>microarea 3</td><td>1</td><td>Idosos</td><td>Menos de 1 salário mínimo</td><td>Aposentadoria/pensão</td><td>Sim</td><td>Alvenaria</td><td>Encanada</td><td>Rede</td><td>Regular</td><td>Sim</td><td></td><td>Diabetes (DM), Osteoporose</td><td>Não</td><td>Sim</td><td>Idosos</td><td>Outros</td><td>Não</td><td>Sim</td><td>Raramente</td><td>Boa</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td></td></tr></tbody></table></div></div>
+  </section>
+</main>
+
+<script>
+const MAP_EMBED_URL="https://www.google.com/maps/d/embed?mid=1meww-g0ecXC5ROKbcZvN3SJqHZCchOY&ehbc=2E312F";
+const MAP_VIEW_URL="https://www.google.com/maps/d/viewer?mid=1meww-g0ecXC5ROKbcZvN3SJqHZCchOY";
+const STORAGE_KEY="dashboard_enfermagem_csv";
+let rawRows=[], filteredRows=[], headers=[], charts={};
+
+const aliases={
+  casa:[
+    "1. id da residência","1. id da residencia","id da residência","id da residencia",
+    "casa","id da casa","residência","residencia","identificação da casa","identificacao da casa",
+    "domicílio","domicilio","código da casa","codigo da casa","número da casa","numero da casa"
+  ],
+  endereco:[
+    "2. rua ou ponto de referência","2. rua ou ponto de referencia","rua ou ponto de referência",
+    "rua ou ponto de referencia","endereço","endereco","rua","referência","referencia",
+    "logradouro","localização","localizacao","ponto de referência","ponto de referencia",
+    "rua / referência","rua / referencia"
+  ],
+  doencas:[
+    "13. doenças crônicas na residência","13. doencas cronicas na residencia",
+    "doenças crônicas na residência","doencas cronicas na residencia",
+    "13. doenças crônicas","doenças presentes","doenças","doencas",
+    "doença presente","doenca presente","morbidades","patologias",
+    "comorbidades","condições de saúde","condicoes de saude","agravos"
+  ],
+  ubs:[
+    "19. utiliza ubs?","utiliza ubs?","participa da ubs","usa ubs","acessa ubs",
+    "acesso à ubs","acesso a ubs","frequenta ubs","utiliza a ubs","procura ubs",
+    "usa unidade de saúde","usa unidade de saude"
+  ],
+  renda:[
+    "5. renda familiar estimada","renda familiar estimada","renda familiar","renda",
+    "faixa de renda","situação de renda","situacao de renda","renda mensal"
+  ],
+  vulnerabilidade:[
+    "6. situação de vulnerabilidade social","6. situacao de vulnerabilidade social",
+    "situação de vulnerabilidade social","situacao de vulnerabilidade social",
+    "vulnerabilidade social","vulnerabilidade","risco de vulnerabilidade"
+  ],
+  risco:[
+    "12. riscos ambientais presentes","riscos ambientais presentes","risco territorial",
+    "riscos territoriais","riscos","situações de risco","situacoes de risco",
+    "fatores de risco","riscos ambientais","riscos presentes"
+  ],
+  faixa:[
+    "4. faixa etária predominante","4. faixa etaria predominante","faixa etária predominante",
+    "faixa etaria predominante","faixa etária","faixa etaria","idade predominante",
+    "faixa de idade","grupo etário","grupo etario"
+  ],
+  esgoto:[
+    "9. esgotamento sanitário","9. esgotamento sanitario","esgotamento sanitário",
+    "esgotamento sanitario","esgoto","possui esgoto","tipo de esgoto",
+    "destino do esgoto","saneamento","saneamento básico","saneamento basico"
+  ]
+};
+
+document.getElementById("csvInput").addEventListener("change", async (e) => {
+  const file=e.target.files?.[0];
+  if(!file) return;
+  const name=(file.name||"").toLowerCase();
+  try{
+    if(name.endsWith(".xlsx") || name.endsWith(".xls")){
+      const buffer=await file.arrayBuffer();
+      const workbook=XLSX.read(buffer,{type:"array"});
+      const sheetName=workbook.SheetNames[0];
+      const worksheet=workbook.Sheets[sheetName];
+      const csvText=XLSX.utils.sheet_to_csv(worksheet);
+      localStorage.setItem(STORAGE_KEY,csvText);
+      parseAndLoadCsv(csvText,file.name+" (convertido da planilha)");
+    } else {
+      const reader=new FileReader();
+      reader.onload=()=> {
+        const text=reader.result;
+        localStorage.setItem(STORAGE_KEY,text);
+        parseAndLoadCsv(text,file.name);
+      };
+      reader.readAsText(file,"utf-8");
+    }
+  } catch(err){
+    console.error(err);
+    setStatus("Falha ao ler o arquivo. Use o CSV convertido anexado ou tente novamente.");
+  }
+});
+
+window.addEventListener("load",()=>{ initializeEmptyFilters(); const stored=localStorage.getItem(STORAGE_KEY); if(stored) parseAndLoadCsv(stored,"último arquivo salvo"); });
+function refreshMap(){ document.getElementById("territoryMap").src=MAP_EMBED_URL+"&t="+Date.now(); }
+function openOriginalMap(){ window.open(MAP_VIEW_URL,"_blank"); }
+function loadLast(){ const stored=localStorage.getItem(STORAGE_KEY); if(!stored){ setStatus("Nenhum arquivo salvo no navegador."); return; } parseAndLoadCsv(stored,"último arquivo salvo"); }
+function setStatus(msg){ document.getElementById("importStatus").textContent=msg; }
+
+function parseAndLoadCsv(csvText,fileName){
+  try{
+    const parsed=parseCSV(csvText);
+    if(!parsed.length){ setStatus("O arquivo foi lido, mas não há linhas válidas."); return; }
+    headers=parsed[0].map(h=>String(h||"").trim());
+    rawRows=parsed.slice(1).filter(row=>row.some(cell=>String(cell||"").trim()!=="")).map(row=>{ const obj={}; headers.forEach((h,i)=>obj[h]=(row[i]??"").trim()); return obj; });
+    setStatus(`Arquivo carregado: ${fileName}. Registros válidos: ${rawRows.length}.`);
+    buildFilterOptions(); applyAllFilters();
+  } catch(err){ console.error(err); setStatus("Falha ao processar o arquivo."); }
+}
+
+function parseCSV(text){
+  text=String(text||"").replace(/^\uFEFF/,"");
+  const firstNonEmptyLine=text.split(/\r?\n/).find(line=>String(line).trim()!=="") || "";
+  const commaCount=(firstNonEmptyLine.match(/,/g)||[]).length;
+  const semiCount=(firstNonEmptyLine.match(/;/g)||[]).length;
+  const tabCount=(firstNonEmptyLine.match(/\t/g)||[]).length;
+  const delimiter=tabCount>semiCount && tabCount>commaCount ? "\t" : (semiCount>commaCount ? ";" : ",");
+  const rows=[]; let row=[], cell="", inQuotes=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i], next=text[i+1];
+    if(ch === '"'){ if(inQuotes && next === '"'){ cell+='"'; i++; } else { inQuotes=!inQuotes; } }
+    else if(ch === delimiter && !inQuotes){ row.push(cell); cell=""; }
+    else if((ch === '\n' || ch === '\r') && !inQuotes){ if(ch === '\r' && next === '\n') i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else { cell += ch; }
+  }
+  if(cell.length>0 || row.length>0){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function normalize(str){ return String(str||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+function detectHeader(typeKey){
+  const options=aliases[typeKey]||[];
+  const normalizedHeaders=headers.map(h=>({original:h,n:normalize(h)}));
+  for(const alias of options){ const found=normalizedHeaders.find(h=>h.n.includes(normalize(alias))); if(found) return found.original; }
+  return null;
+}
+function splitMultiValue(value){
+  const raw=String(value||"").trim();
+  if(!raw) return [];
+  return raw.split(/\s*(?:,|;|\/|\||\n)\s*/i).map(v=>v.trim()).filter(Boolean);
+}
+
+function normalizeRiskItem(value){
+  const raw = String(value || "").trim();
+  const n = normalize(raw);
+  if(!n) return "";
+  if (
+    n.includes("mosquito") ||
+    n.includes("rato") ||
+    n.includes("roedor") ||
+    n.includes("barata") ||
+    n.includes("escorp") ||
+    n.includes("vetor")
+  ) return "Vetores (mosquitos, ratos e outros)";
+  return raw;
+}
+
+function getRiskValues(value){
+  const normalized = splitMultiValue(value).map(normalizeRiskItem).filter(Boolean);
+  return [...new Set(normalized)];
+}
+
+function toYesNo(value){
+  const v=normalize(value);
+  if(!v) return "";
+  if(["sim","s","yes","y"].includes(v)) return "Sim";
+  if(["nao","não","n","no"].includes(v)) return "Não";
+  return String(value).trim();
+}
+function initializeEmptyFilters(){ fillSelect("diseaseFilter",[]); fillSelect("ubsFilter",["Sim","Não"]); fillSelect("incomeFilter",[]); fillSelect("vulnerabilityFilter",["Sim","Não"]); fillSelect("riskFilter",[]); fillSelect("streetFilter",[]); fillSelect("ageFilter",[]); fillSelect("sewageFilter",[]); }
+function fillSelect(id,values,placeholder="Todos"){
+  const sel=document.getElementById(id), current=sel.value;
+  sel.innerHTML=`<option value="">${placeholder}</option>`;
+  [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true})).forEach(v=>{ const opt=document.createElement("option"); opt.value=v; opt.textContent=v; sel.appendChild(opt); });
+  if([...sel.options].some(o=>o.value===current)) sel.value=current;
+}
+function buildFilterOptions(){
+  const hDisease=detectHeader("doencas"), hUbs=detectHeader("ubs"), hIncome=detectHeader("renda"), hVuln=detectHeader("vulnerabilidade"), hRisk=detectHeader("risco"), hStreet=detectHeader("endereco"), hAge=detectHeader("faixa"), hSewage=detectHeader("esgoto");
+  fillSelect("diseaseFilter", rawRows.flatMap(r=>splitMultiValue(r[hDisease])));
+  fillSelect("ubsFilter", rawRows.map(r=>toYesNo(r[hUbs])).filter(Boolean), "Todos");
+  fillSelect("incomeFilter", rawRows.map(r=>r[hIncome]).filter(Boolean));
+  fillSelect("vulnerabilityFilter", rawRows.map(r=>toYesNo(r[hVuln])).filter(Boolean), "Todos");
+  fillSelect("riskFilter", rawRows.flatMap(r=>getRiskValues(r[hRisk])));
+  fillSelect("streetFilter", rawRows.map(r=>r[hStreet]).filter(Boolean));
+  fillSelect("ageFilter", rawRows.map(r=>r[hAge]).filter(Boolean));
+  fillSelect("sewageFilter", rawRows.map(r=>r[hSewage]).filter(Boolean));
+}
+function applyAllFilters(){
+  const hDisease=detectHeader("doencas"), hUbs=detectHeader("ubs"), hIncome=detectHeader("renda"), hVuln=detectHeader("vulnerabilidade"), hRisk=detectHeader("risco"), hStreet=detectHeader("endereco"), hAge=detectHeader("faixa"), hSewage=detectHeader("esgoto");
+  const selected={ disease:document.getElementById("diseaseFilter").value, ubs:document.getElementById("ubsFilter").value, income:document.getElementById("incomeFilter").value, vulnerability:document.getElementById("vulnerabilityFilter").value, risk:document.getElementById("riskFilter").value, street:document.getElementById("streetFilter").value, age:document.getElementById("ageFilter").value, sewage:document.getElementById("sewageFilter").value };
+  filteredRows=rawRows.filter(r=>{
+    const diseaseOk=!selected.disease || splitMultiValue(r[hDisease]).includes(selected.disease);
+    const ubsOk=!selected.ubs || toYesNo(r[hUbs])===selected.ubs;
+    const incomeOk=!selected.income || String(r[hIncome]||"")===selected.income;
+    const vulnOk=!selected.vulnerability || toYesNo(r[hVuln])===selected.vulnerability;
+    const riskOk=!selected.risk || getRiskValues(r[hRisk]).includes(selected.risk);
+    const streetOk=!selected.street || String(r[hStreet]||"")===selected.street;
+    const ageOk=!selected.age || String(r[hAge]||"")===selected.age;
+    const sewageOk=!selected.sewage || String(r[hSewage]||"")===selected.sewage;
+    return diseaseOk && ubsOk && incomeOk && vulnOk && riskOk && streetOk && ageOk && sewageOk;
+  });
+  renderKPIs(); renderQuickPoints(); renderTable(); renderCharts(); clearHouseList();
+}
+function resetFilters(){ ["diseaseFilter","ubsFilter","incomeFilter","vulnerabilityFilter","riskFilter","streetFilter","ageFilter","sewageFilter"].forEach(id=>document.getElementById(id).value=""); applyAllFilters(); }
+function countBy(rows,getter){ const map={}; rows.forEach(r=>{ let values=getter(r); if(!Array.isArray(values)) values=[values]; values=values.filter(Boolean); if(!values.length) values=["Não informado"]; values.forEach(v=>map[v]=(map[v]||0)+1); }); return map; }
+function renderKPIs(){
+  const hUbs=detectHeader("ubs"), hVuln=detectHeader("vulnerabilidade"), hRisk=detectHeader("risco");
+  document.getElementById("kpiTotal").textContent=filteredRows.length;
+  document.getElementById("kpiUbs").textContent=filteredRows.filter(r=>toYesNo(r[hUbs])==="Sim").length;
+  document.getElementById("kpiVuln").textContent=filteredRows.filter(r=>toYesNo(r[hVuln])==="Sim").length;
+  document.getElementById("kpiRisk").textContent=filteredRows.filter(r=>splitMultiValue(r[hRisk]).length>0).length;
+}
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+function renderCharts(){
+  const hDisease=detectHeader("doencas"), hRisk=detectHeader("risco"), hUbs=detectHeader("ubs"), hSewage=detectHeader("esgoto");
+  makeChart("chartDiseases", countBy(filteredRows, r=>splitMultiValue(r[hDisease])), "doença", document.getElementById("chartTypeDiseases").value || "bar");
+  makeChart("chartRisks", countBy(filteredRows, r=>getRiskValues(r[hRisk])), "risco", document.getElementById("chartTypeRisks").value || "bar");
+  makeChart("chartUbs", countBy(filteredRows, r=>toYesNo(r[hUbs])), "ubs", document.getElementById("chartTypeUbs").value || "bar");
+  makeChart("chartSewage", countBy(filteredRows, r=>r[hSewage]), "esgoto", document.getElementById("chartTypeSewage").value || "bar");
+}
+function makeChart(canvasId,dataMap,type,chartType){
+  destroyChart(canvasId);
+  const ctx=document.getElementById(canvasId).getContext("2d");
+  const entries=Object.entries(dataMap).sort((a,b)=>b[1]-a[1]);
+  const labels=entries.map(e=>e[0]), values=entries.map(e=>e[1]);
+  const palette=[
+    "#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd",
+    "#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf",
+    "#4e79a7","#f28e2b","#59a14f","#e15759","#edc948",
+    "#b07aa1","#76b7b2","#ff9da7","#9c755f","#bab0ab"
+  ];
+  const colors=labels.map((_,i)=>palette[i % palette.length]);
+  charts[canvasId]=new Chart(ctx,{
+    type:chartType,
+    data:{ labels, datasets:[{ label:getSeriesLabel(type), data:values, borderWidth:1.5, borderColor:chartType==="line" ? "#15695a" : colors, backgroundColor:chartType==="line" ? "#15695a" : colors, hoverBackgroundColor:colors, hoverBorderColor:colors, borderRadius:chartType==="bar" ? 6 : 0, fill:chartType==="line" ? false : true, tension:chartType==="line" ? 0.25 : 0, pointRadius:chartType==="line" ? 4 : 0, pointHoverRadius:chartType==="line" ? 5 : 0, pointBackgroundColor:chartType==="line" ? "#15695a" : colors, pointBorderColor:chartType==="line" ? "#15695a" : colors }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ display:true, position:"bottom", labels:{ boxWidth:14, usePointStyle:true, generateLabels(chart){ const data=chart.data; if(!data.labels || !data.datasets.length) return []; if(chart.config.type==="bar" || chart.config.type==="line"){ return [{ text:data.datasets[0].label || "Série", fillStyle:"#15695a", strokeStyle:"#15695a", lineWidth:1.5, hidden:false, datasetIndex:0 }]; } return data.labels.map((label,i)=>({ text:label, fillStyle:Array.isArray(data.datasets[0].backgroundColor)?data.datasets[0].backgroundColor[i]:data.datasets[0].backgroundColor, strokeStyle:Array.isArray(data.datasets[0].borderColor)?data.datasets[0].borderColor[i]:data.datasets[0].borderColor, lineWidth:1, hidden:false, index:i })); } } },
+        datalabels:{ display:chartType!=="line", color:chartType==="bar" ? "#1e2c29" : "#ffffff", anchor:chartType==="bar" ? "end" : "center", align:chartType==="bar" ? "end" : "center", offset:chartType==="bar" ? 2 : 0, clamp:true, font:{weight:"700",size:11}, formatter:(value,context)=>{ const label=context.chart.data.labels[context.dataIndex]; if(chartType==="bar") return value; const shortLabel=String(label).length>18 ? String(label).slice(0,18)+"…" : label; return shortLabel; } },
+        tooltip:{ callbacks:{ label:function(context){ return `${context.label}: ${context.raw}`; } } }
+      },
+      scales:(chartType==="bar" || chartType==="line") ? { y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf4f1"}}, x:{grid:{display:false}, ticks:{callback:function(value){ const label=this.getLabelForValue(value); return String(label).length>16 ? String(label).slice(0,16)+"…" : label; }}} } : {},
+      onClick:(_,elements)=>{ if(!elements.length) return; const idx=elements[0].index, label=labels[idx]; showHousesFor(type,label); document.getElementById("housesSection").scrollIntoView({behavior:"smooth", block:"start"}); }
+    }, plugins:[ChartDataLabels]
+  });
+}
+function getSeriesLabel(type){ if(type==="doença") return "Distribuição por doença"; if(type==="risco") return "Distribuição por risco territorial"; if(type==="ubs") return "Distribuição por acesso à UBS"; if(type==="esgoto") return "Distribuição por esgotamento sanitário"; return "Distribuição"; }
+function renderQuickPoints(){
+  const container=document.getElementById("quickPoints"); container.innerHTML="";
+  if(!filteredRows.length){ container.innerHTML=`<div class="empty">Nenhum registro disponível para os filtros atuais.</div>`; return; }
+  const hCasa=detectHeader("casa"), hEndereco=detectHeader("endereco"), hDisease=detectHeader("doencas"), hRisk=detectHeader("risco"), hUbs=detectHeader("ubs"), hIncome=detectHeader("renda"), hVuln=detectHeader("vulnerabilidade");
+  filteredRows.forEach((r,i)=>{ const casa=r[hCasa] || `Casa ${i+1}`, endereco=r[hEndereco] || "Endereço / referência não informados", diseases=splitMultiValue(r[hDisease]).join(", ") || "Sem doença informada", risks=getRiskValues(r[hRisk]).join(", ") || "Sem risco informado", ubs=toYesNo(r[hUbs]) || "Não informado", income=r[hIncome] || "Não informado", vuln=toYesNo(r[hVuln]) || "Não informado";
+    const item=document.createElement("div"); item.className="point-item"; item.innerHTML=`<div class="point-top"><div class="point-name">${escapeHtml(casa)}</div><div class="badge">Casa</div></div><div class="point-meta"><div><strong>Endereço / referência:</strong> ${escapeHtml(endereco)}</div><div><strong>Doenças presentes:</strong> ${escapeHtml(diseases)}</div><div><strong>Participa da UBS:</strong> ${escapeHtml(ubs)}</div><div><strong>Renda:</strong> ${escapeHtml(income)}</div><div><strong>Vulnerabilidade:</strong> ${escapeHtml(vuln)}</div><div><strong>Risco:</strong> ${escapeHtml(risks)}</div></div>`; container.appendChild(item); });
+}
+function showHousesFor(type,selectedValue){
+  const list=document.getElementById("houseList"); list.innerHTML="";
+  const hCasa=detectHeader("casa"), hEndereco=detectHeader("endereco"), hDisease=detectHeader("doencas"), hRisk=detectHeader("risco"), hUbs=detectHeader("ubs"), hIncome=detectHeader("renda"), hVuln=detectHeader("vulnerabilidade"), hSewage=detectHeader("esgoto");
+  const rows=filteredRows.filter(r=>{ if(type==="doença") return splitMultiValue(r[hDisease]).includes(selectedValue); if(type==="risco") return getRiskValues(r[hRisk]).includes(selectedValue); if(type==="ubs") return toYesNo(r[hUbs])===selectedValue; if(type==="esgoto") return String(r[hSewage]||"")===selectedValue; return false; });
+  if(!rows.length){ list.innerHTML=`<div class="empty">Nenhuma casa vinculada à condição "${escapeHtml(selectedValue)}".</div>`; return; }
+  rows.forEach((r,i)=>{ const casa=r[hCasa] || `Casa ${i+1}`, endereco=r[hEndereco] || "Endereço / referência não informados", diseases=splitMultiValue(r[hDisease]).join(", ") || "Não informado", risks=getRiskValues(r[hRisk]).join(", ") || "Não informado", ubs=toYesNo(r[hUbs]) || "Não informado", income=r[hIncome] || "Não informado", vuln=toYesNo(r[hVuln]) || "Não informado", sewage=r[hSewage] || "Não informado"; const div=document.createElement("div"); div.className="house-item"; div.innerHTML=`<div class="house-title">${escapeHtml(casa)}</div><div class="house-body"><div><strong>Endereço / referência:</strong> ${escapeHtml(endereco)}</div><div><strong>Doenças presentes:</strong> ${escapeHtml(diseases)}</div><div><strong>Participa da UBS:</strong> ${escapeHtml(ubs)}</div><div><strong>Renda:</strong> ${escapeHtml(income)}</div><div><strong>Vulnerabilidade:</strong> ${escapeHtml(vuln)}</div><div><strong>Risco:</strong> ${escapeHtml(risks)}</div><div><strong>Esgotamento sanitário:</strong> ${escapeHtml(sewage)}</div></div>`; list.appendChild(div); });
+}
+function clearHouseList(){ document.getElementById("houseList").innerHTML=`<div class="empty">Clique em um gráfico para ver as casas vinculadas àquela condição.</div>`; }
+function renderTable(){
+  const headRow=document.getElementById("tableHeadRow"), body=document.getElementById("tableBody"); headRow.innerHTML=""; body.innerHTML="";
+  headers.forEach(h=>{ const th=document.createElement("th"); th.textContent=h; headRow.appendChild(th); });
+  filteredRows.forEach(r=>{ const tr=document.createElement("tr"); headers.forEach(h=>{ const td=document.createElement("td"); td.textContent=r[h] || ""; tr.appendChild(td); }); body.appendChild(tr); });
+}
+function exportFilteredCsv(){
+  if(!filteredRows.length || !headers.length){ setStatus("Não há dados filtrados para exportar."); return; }
+  const lines=[]; lines.push(headers.map(csvEscape).join(",")); filteredRows.forEach(r=>lines.push(headers.map(h=>csvEscape(r[h] || "")).join(",")));
+  const blob=new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8;"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="dados_filtrados_enfermagem.csv"; a.click(); URL.revokeObjectURL(url);
+}
+function csvEscape(value){ const str=String(value ?? ""); return /[",\n]/.test(str) ? `"${str.replace(/"/g,'""')}"` : str; }
+function escapeHtml(str){ return String(str||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+</script>
+
+
+<script>
+function toggleTable() {
+  const table = document.getElementById("tableSection");
+
+  if (table.style.display === "none") {
+    table.style.display = "block";
+  } else {
+    table.style.display = "none";
+  }
+}
+</script>
+
+
+<script>
+window.addEventListener("load", async () => {
+
+    try {
+        const response = await fetch("./dados.csv");
+        const csv = await response.text();
+
+        if (typeof parseAndLoadCsv === "function") {
+            parseAndLoadCsv(csv, "dados.csv");
+        }
+
+        setTimeout(() => {
+
+            function rebuildSelect(selectId, values){
+                const select = document.getElementById(selectId);
+                if(!select) return;
+
+                select.innerHTML = '<option value="">Todos</option>';
+
+                [...new Set(values.filter(v => v && v.trim() !== ""))]
+                .sort()
+                .forEach(v => {
+                    const opt = document.createElement("option");
+                    opt.value = v.trim();
+                    opt.textContent = v.trim();
+                    select.appendChild(opt);
+                });
+            }
+
+            if(window.filteredData && filteredData.length){
+
+                rebuildSelect(
+                    "streetFilter",
+                    filteredData.map(x => x["2. Rua ou ponto de referência"] || "")
+                );
+
+                rebuildSelect(
+                    "incomeFilter",
+                    filteredData.map(x => x["5. Renda familiar estimada"] || "")
+                );
+
+                rebuildSelect(
+                    "ageFilter",
+                    filteredData.map(x => x["4. Faixa etária predominante"] || "")
+                );
+
+                rebuildSelect(
+                    "sewageFilter",
+                    filteredData.map(x => x["9. Esgotamento sanitário"] || "")
+                );
+
+                rebuildSelect(
+                    "ubsFilter",
+                    filteredData.map(x => x["19. Utiliza UBS?"] || "")
+                );
+
+                rebuildSelect(
+                    "vulnerabilityFilter",
+                    filteredData.map(x => x["6. Situação de vulnerabilidade social"] || "")
+                );
+
+            }
+
+        }, 1200);
+
+    } catch(err){
+        console.log("Erro ao carregar CSV:", err);
+    }
+
+});
+</script>
+
+</body></html>
